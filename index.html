@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xgo Local Events — Sunshine Coast Markets &amp; Community (Demo)</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --card:#fffdf8; --ink:#22302a; --muted:#6b7a72;
+    --accent:#1f7a5c; --accent-dark:#14573f; --line:#ddd5c4;
+    --demo:#8a5a00; --demo-bg:#fff3d6; --star:#d99a00;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:var(--accent);color:#fff;padding:20px 16px 16px}
+  header h1{margin:0;font-size:1.5rem;letter-spacing:.2px}
+  header p{margin:6px 0 0;opacity:.92;max-width:640px}
+  .badge{display:inline-block;background:#fff;color:var(--accent-dark);font-weight:700;font-size:.78rem;padding:2px 8px;border-radius:999px;margin-top:10px}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+  .today-line{font-size:1.05rem}
+  .today-line strong{color:var(--accent-dark)}
+  .hint{color:var(--muted);font-size:.9rem;margin:6px 0 0}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .controls label{font-weight:600;font-size:.9rem}
+  #search{flex:1;min-width:180px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chips button,.seg button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+  .chips button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  #countLine{color:var(--muted);font-size:.9rem;margin:12px 2px 0}
+  #list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+  #list li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+  #list li:hover{border-color:var(--accent)}
+  #list li h3{margin:0 0 4px;font-size:1.05rem}
+  .meta{color:var(--muted);font-size:.92rem}
+  .tag{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:6px;vertical-align:middle}
+  .tag-market{background:#e2f2e9;color:var(--accent-dark)}
+  .tag-demo{background:var(--demo-bg);color:var(--demo)}
+  .fav{float:right;background:none;border:1px solid var(--line);border-radius:8px;padding:4px 9px;font:inherit;cursor:pointer;color:var(--muted)}
+  .fav[aria-pressed="true"]{color:var(--star);border-color:var(--star);font-weight:700}
+  .empty{color:var(--muted);text-align:center;padding:24px 0}
+  #detail{position:fixed;inset:0;background:rgba(20,30,25,.55);display:none;align-items:flex-end;justify-content:center;z-index:10}
+  #detail.open{display:flex}
+  #detail .sheet{background:var(--card);border-radius:14px 14px 0 0;max-width:640px;width:100%;padding:18px 20px 22px;max-height:85vh;overflow:auto}
+  #detail h2{margin:0 0 6px}
+  #detail dl{margin:12px 0;display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:.95rem}
+  #detail dt{font-weight:700;color:var(--muted)}
+  #detail dd{margin:0}
+  #detail .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  #detail button{padding:9px 14px;border-radius:8px;font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff}
+  #detail button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  footer{max-width:860px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:.88rem}
+  @media (min-width:640px){ #detail{align-items:center} #detail .sheet{border-radius:14px} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Xgo Local Events</h1>
+  <p>Sunshine Coast markets and community events — a demo board. Real markets are listed only with the market days already known. No tickets, no prices, no bookings.</p>
+  <span class="badge">DEMO ONLY — NOT A LIVE EVENTS GUIDE</span>
+</header>
+
+<main>
+  <section class="card" aria-label="Today">
+    <p class="today-line" id="todayLine"></p>
+    <p class="hint" id="nextLine"></p>
+    <p class="hint">Market days repeat weekly. Always check hours and availability with the market before you go — details can change.</p>
+  </section>
+
+  <section class="card" aria-label="Find events">
+    <div class="controls">
+      <label for="search">Search</label>
+      <input id="search" type="search" placeholder="Search by name, e.g. Eumundi" autocomplete="off">
+    </div>
+    <div class="chips" id="dayChips" role="group" aria-label="Filter by day"></div>
+    <div class="seg" id="typeSeg" role="group" aria-label="Filter by type">
+      <button type="button" data-type="all" aria-pressed="true">All events</button>
+      <button type="button" data-type="market" aria-pressed="false">Markets only</button>
+      <button type="button" data-type="demo" aria-pressed="false">Demo community only</button>
+      <button type="button" data-type="fav" aria-pressed="false">My favourites</button>
+    </div>
+  </section>
+
+  <p id="countLine" role="status"></p>
+  <ul id="list"></ul>
+  <p class="empty" id="emptyMsg" hidden>Nothing matches those filters. Try another day or clear the search.</p>
+
+  <section class="card" aria-label="About this demo">
+    <h2 style="margin:0 0 6px;font-size:1.05rem">About this demo</h2>
+    <p class="hint" style="margin:0">The four markets below are real Sunshine Coast markets, shown only with the days and hours already known — nothing else about them is invented. The community events are made-up samples, each clearly labelled DEMO, to show how the board works. They are not real events: no real dates, times, venues or tickets are given for them beyond a sample weekday and sample time. Xgo is not affiliated with any market listed.</p>
+  </section>
+</main>
+
+<div id="detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
+  <div class="sheet">
+    <h2 id="detailTitle"></h2>
+    <p class="meta" id="detailMeta"></p>
+    <dl id="detailDl"></dl>
+    <p class="hint" id="detailNote"></p>
+    <div class="actions">
+      <button type="button" class="primary" id="detailFavBtn">Save to favourites</button>
+      <button type="button" id="detailCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Xgo Local Events v1.0 — original demo, single file, works offline. Favourites are saved in this browser only. Demo only: not a live guide, no tickets or bookings.
+</footer>
+
+<script>
+"use strict";
+/* Data — only the market days/hours already known. Nothing invented for real markets.
+   Demo community events are made-up samples, labelled DEMO everywhere they appear. */
+var MARKETS = [
+  { id:"eumundi",  name:"Eumundi Markets",        kind:"market", days:[3,6], hours:"Hours not listed in this demo", place:"Eumundi",        note:"Weekly market — Wednesdays and Saturdays." },
+  { id:"noosa",    name:"Noosa Farmers Market",   kind:"market", days:[0],   hours:"Hours not listed in this demo", place:"Noosa",          note:"Weekly market — Sundays." },
+  { id:"kawana",   name:"Kawana Farmers Market",  kind:"market", days:[6],   hours:"7am–12pm",                   place:"Kawana",         note:"Weekly market — Saturdays, 7am–12pm." },
+  { id:"yandina",  name:"Yandina Country Market", kind:"market", days:[6],   hours:"6am–12pm",                   place:"Yandina",        note:"Weekly market — Saturdays, 6am–12pm." }
+];
+var DEMO_EVENTS = [
+  { id:"demo-picnic",    name:"Demo Community Picnic",        kind:"demo", days:[6], hours:"10am–1pm (sample time)",  place:"Demo location — sample only", note:"DEMO — a made-up sample event to show how the board works. Not a real event." },
+  { id:"demo-garage",    name:"Demo Garage Sale",             kind:"demo", days:[0], hours:"8am–11am (sample time)",  place:"Demo location — sample only", note:"DEMO — a made-up sample event to show how the board works. Not a real event." },
+  { id:"demo-bookswap",  name:"Demo Neighbourhood Book Swap",kind:"demo", days:[3], hours:"4pm–6pm (sample time)",   place:"Demo location — sample only", note:"DEMO — a made-up sample event to show how the board works. Not a real event." },
+  { id:"demo-cleanup",   name:"Demo Park Clean-Up Morning",   kind:"demo", days:[6], hours:"8am–10am (sample time)",  place:"Demo location — sample only", note:"DEMO — a made-up sample event to show how the board works. Not a real event." }
+];
+var EVENTS = MARKETS.concat(DEMO_EVENTS);
+var DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var FAV_KEY = "xgo_local_events_favs_v1";
+
+var state = { day:"all", type:"all", query:"", favs:loadFavs(), detailId:null };
+
+function loadFavs(){
+  try { var raw = localStorage.getItem(FAV_KEY); if(!raw) return []; var arr = JSON.parse(raw); return Array.isArray(arr) ? arr.filter(function(id){ return EVENTS.some(function(e){ return e.id===id; }); }) : []; }
+  catch(e){ return []; }
+}
+function saveFavs(){ try { localStorage.setItem(FAV_KEY, JSON.stringify(state.favs)); } catch(e){} }
+function isFav(id){ return state.favs.indexOf(id) !== -1; }
+function toggleFav(id){
+  if(!EVENTS.some(function(e){ return e.id===id; })) return false;
+  var i = state.favs.indexOf(id);
+  if(i === -1) state.favs.push(id); else state.favs.splice(i,1);
+  saveFavs(); render(); return true;
+}
+function dayLabel(ev){ return ev.days.map(function(d){ return DAY_NAMES[d]; }).join(" & "); }
+function matches(ev){
+  if(state.day === "today"){ if(ev.days.indexOf(new Date().getDay()) === -1) return false; }
+  else if(state.day !== "all"){ if(ev.days.indexOf(Number(state.day)) === -1) return false; }
+  if(state.type === "market" && ev.kind !== "market") return false;
+  if(state.type === "demo" && ev.kind !== "demo") return false;
+  if(state.type === "fav" && !isFav(ev.id)) return false;
+  if(state.query){ var q = state.query.toLowerCase(); if((ev.name+" "+ev.place).toLowerCase().indexOf(q) === -1) return false; }
+  return true;
+}
+function filtered(){ return EVENTS.filter(matches); }
+
+function render(){
+  var list = document.getElementById("list");
+  var items = filtered();
+  list.innerHTML = "";
+  items.forEach(function(ev){
+    var li = document.createElement("li");
+    li.setAttribute("data-id", ev.id);
+    li.tabIndex = 0;
+    var tag = ev.kind === "market"
+      ? '<span class="tag tag-market">Market</span>'
+      : '<span class="tag tag-demo">DEMO — sample event</span>';
+    li.innerHTML = '<button type="button" class="fav" aria-pressed="'+isFav(ev.id)+'" aria-label="Save '+ev.name+' to favourites">'+(isFav(ev.id) ? "Saved" : "Save")+'</button>'
+      + "<h3>"+tag+escapeHtml(ev.name)+"</h3>"
+      + '<p class="meta">'+escapeHtml(dayLabel(ev))+" · "+escapeHtml(ev.hours)+" · "+escapeHtml(ev.place)+"</p>";
+    li.querySelector(".fav").addEventListener("click", function(e){ e.stopPropagation(); toggleFav(ev.id); });
+    li.addEventListener("click", function(){ openDetail(ev.id); });
+    li.addEventListener("keydown", function(e){ if(e.key === "Enter") openDetail(ev.id); });
+    list.appendChild(li);
+  });
+  document.getElementById("emptyMsg").hidden = items.length !== 0;
+  document.getElementById("countLine").textContent =
+    items.length + (items.length === 1 ? " event" : " events") + " shown · " +
+    EVENTS.length + " in total (" + MARKETS.length + " markets, " + DEMO_EVENTS.length + " demo community events) · " +
+    state.favs.length + (state.favs.length === 1 ? " favourite" : " favourites");
+  renderToday();
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+function renderToday(date){
+  var now = date || new Date();
+  var dow = now.getDay();
+  var on = EVENTS.filter(function(ev){ return ev.days.indexOf(dow) !== -1; });
+  var names = on.map(function(ev){ return ev.name; }).join(", ");
+  document.getElementById("todayLine").innerHTML = "Today is <strong>"+DAY_NAMES[dow]+"</strong>. "
+    + (on.length ? "On today: <strong>"+escapeHtml(names)+"</strong>." : "No listed markets or demo events fall on today.");
+  var next = null;
+  for(var ahead=1; ahead<=7; ahead++){
+    var d = (dow + ahead) % 7;
+    var evs = EVENTS.filter(function(ev){ return ev.days.indexOf(d) !== -1; });
+    if(evs.length){ next = { day: DAY_NAMES[d], inDays: ahead, names: evs.map(function(ev){ return ev.name; }).join(", ") }; break; }
+  }
+  document.getElementById("nextLine").textContent = next
+    ? "Next: " + next.day + (next.inDays === 1 ? " (tomorrow)" : " (in " + next.inDays + " days)") + " — " + next.names + "."
+    : "";
+  return on.map(function(ev){ return ev.id; });
+}
+
+function openDetail(id){
+  var ev = EVENTS.find(function(e){ return e.id === id; });
+  if(!ev) return false;
+  state.detailId = id;
+  document.getElementById("detailTitle").textContent = ev.name;
+  document.getElementById("detailMeta").textContent = (ev.kind === "demo" ? "DEMO — sample community event (not a real event)" : "Local market") + " · " + dayLabel(ev);
+  document.getElementById("detailDl").innerHTML =
+    "<dt>Days</dt><dd>"+escapeHtml(dayLabel(ev))+"</dd>"
+    + "<dt>Hours</dt><dd>"+escapeHtml(ev.hours)+"</dd>"
+    + "<dt>Place</dt><dd>"+escapeHtml(ev.place)+"</dd>"
+    + "<dt>Tickets</dt><dd>None — this demo does not sell or list tickets.</dd>";
+  document.getElementById("detailNote").textContent = ev.note
+    + (ev.kind === "market" ? " Check hours with the market before you go — details can change." : "");
+  updateDetailFavBtn();
+  var d = document.getElementById("detail");
+  d.hidden = false; d.classList.add("open");
+  return true;
+}
+function updateDetailFavBtn(){
+  var b = document.getElementById("detailFavBtn");
+  if(state.detailId) b.textContent = isFav(state.detailId) ? "Remove from favourites" : "Save to favourites";
+}
+function closeDetail(){
+  state.detailId = null;
+  var d = document.getElementById("detail");
+  d.hidden = true; d.classList.remove("open");
+}
+
+function buildDayChips(){
+  var wrap = document.getElementById("dayChips");
+  var defs = [["all","All days"],["today","Today"]].concat(DAY_NAMES.map(function(n,i){ return [String(i), n.slice(0,3)]; }));
+  defs.forEach(function(def){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = def[1]; b.dataset.day = def[0];
+    b.setAttribute("aria-pressed", String(state.day === def[0]));
+    b.addEventListener("click", function(){
+      state.day = def[0];
+      wrap.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); });
+      render();
+    });
+    wrap.appendChild(b);
+  });
+}
+
+document.getElementById("typeSeg").querySelectorAll("button").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.type = b.dataset.type;
+    document.getElementById("typeSeg").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); });
+    render();
+  });
+});
+document.getElementById("search").addEventListener("input", function(e){ state.query = e.target.value.trim(); render(); });
+document.getElementById("detailCloseBtn").addEventListener("click", closeDetail);
+document.getElementById("detail").addEventListener("click", function(e){ if(e.target === this) closeDetail(); });
+document.getElementById("detailFavBtn").addEventListener("click", function(){ if(state.detailId){ toggleFav(state.detailId); updateDetailFavBtn(); } });
+document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeDetail(); });
+
+buildDayChips();
+render();
+
+window.__events = { events: EVENTS, markets: MARKETS, demoEvents: DEMO_EVENTS, state: state,
+  filtered: filtered, toggleFav: toggleFav, openDetail: openDetail, closeDetail: closeDetail,
+  renderToday: renderToday, FAV_KEY: FAV_KEY };
+</script>
+</body>
+</html>
