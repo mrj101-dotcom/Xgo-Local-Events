@@ -58,3 +58,10 @@ jsdom tests (test script in `/tmp/localevents-test/test.js`, jsdom from `/tmp/xg
 Suggested price if listed on Gumroad: US$19 — unchanged. Suggested GitHub repo (private, after approval): `Xgo-Local-Events`.
 
 Not published anywhere: no GitHub, Google Drive or Gumroad upload was made for this upgrade.
+
+---
+© 2026 Joel Garland / Xgo — All rights reserved. Do not copy, redistribute or use commercially without permission.
+
+## Contribute
+
+Want to help add to this project? See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions are welcome via pull request and are licensed to Joel Garland / Xgo — see CONTRIBUTING.md for details.
