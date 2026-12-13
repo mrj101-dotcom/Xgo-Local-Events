@@ -12,7 +12,9 @@
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
-  header{background:var(--accent);color:#fff;padding:20px 16px 16px}
+  header{background:var(--accent);color:#fff;padding:14px 16px 14px}
+  header .head-row{display:flex;gap:10px;align-items:center;max-width:860px;margin:0 auto}
+  header .app-icon{flex:none}
   header h1{margin:0;font-size:1.5rem;letter-spacing:.2px}
   header p{margin:6px 0 0;opacity:.92;max-width:640px}
   .badge{display:inline-block;background:#fff;color:var(--accent-dark);font-weight:700;font-size:.78rem;padding:2px 8px;border-radius:999px;margin-top:10px}
@@ -52,13 +54,39 @@
   #detail button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
   footer{max-width:860px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:.88rem}
   @media (min-width:640px){ #detail{align-items:center} #detail .sheet{border-radius:14px} }
+
+/* --- Xgo 2027 polish: glassy cards, soft shadows, 44px touch targets, demo log --- */
+.card, #list li { border-radius: 18px; }
+.card { background: rgba(255,253,248,.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(34,48,42,.09), 0 1px 3px rgba(34,48,42,.06); }
+#list li { box-shadow: 0 4px 14px rgba(34,48,42,.07); }
+button, input { min-height: 44px; }
+.chips button, .seg button { min-height: 44px; padding: 8px 14px; }
+button:focus-visible, input:focus-visible, #list li:focus-visible { outline: 3px solid #7cc3a0; outline-offset: 2px; }
+#countLine { font-variant-numeric: tabular-nums; }
+.demo-log-card { padding: 16px; }
+.demo-log-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.demo-log-list { list-style: none; margin: 10px 0 0; padding: 0; max-height: 180px; overflow: auto; }
+.demo-log-list li { display: flex; gap: 10px; font-size: .88rem; padding: 7px 2px; border-top: 1px solid var(--line); align-items: baseline; box-shadow: none; }
+.demo-log-list li:first-child { border-top: 0; }
+.demo-log-time { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; font-weight: 700; }
+.demo-log-clear { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: .9rem; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-color-scheme: dark) {
+  :root{ --bg:#141a16; --card:#1d2822; --ink:#e9f0eb; --muted:#a9bbae; --line:#33463a; --accent:#3fae7d; --accent-dark:#7ad6a9; --demo-bg:#3a2f0d; --demo:#ffd27a; }
+  body{ background: var(--bg); color: var(--ink); }
+  .card, #list li { background: rgba(29,40,34,.88); }
+  .chips button, .seg button, #search, .fav, #detail button { background:#223129; color: var(--ink); border-color:#3a4d42; }
+  #detail .sheet { background:#1d2822; }
+}
+
 </style>
 </head>
 <body>
 <header>
-  <h1>Xgo Local Events</h1>
+  <div class="head-row"><svg class="app-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3M8 18h6"/></svg><div><h1>Xgo Local Events</h1>
   <p>Sunshine Coast markets and community events — a demo board. Real markets are listed only with the market days already known. No tickets, no prices, no bookings.</p>
-  <span class="badge">DEMO ONLY — NOT A LIVE EVENTS GUIDE</span>
+  <span class="badge">DEMO ONLY — NOT A LIVE EVENTS GUIDE</span></div></div>
 </header>
 
 <main>
@@ -90,6 +118,16 @@
     <h2 style="margin:0 0 6px;font-size:1.05rem">About this demo</h2>
     <p class="hint" style="margin:0">The four markets below are real Sunshine Coast markets, shown only with the days and hours already known — nothing else about them is invented. The community events are made-up samples, each clearly labelled DEMO, to show how the board works. They are not real events: no real dates, times, venues or tickets are given for them beyond a sample weekday and sample time. Xgo is not affiliated with any market listed.</p>
   </section>
+
+  <section class="card demo-log-card" aria-label="Demo log">
+    <div class="demo-log-head">
+      <h2 style="margin:0;font-size:1.05rem">Demo log &middot; simulated entries only</h2>
+      <button type="button" class="demo-log-clear" id="demo-log-clear">Clear</button>
+    </div>
+    <p class="hint" style="margin:6px 0 0">Local demo activity only &mdash; filtering, favourites and detail views in this demo board. Nothing is sent anywhere, and this log is session-only, not saved.</p>
+    <p class="hint" id="demo-log-empty">No demo entries yet.</p>
+    <ul class="demo-log-list" id="demo-log-list"></ul>
+  </section>
 </main>
 
 <div id="detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
@@ -106,7 +144,7 @@
 </div>
 
 <footer>
-  Xgo Local Events v1.0 — original demo, single file, works offline. Favourites are saved in this browser only. Demo only: not a live guide, no tickets or bookings.
+  Xgo Local Events v1.1 — original demo, single file, works offline. Favourites are saved in this browser only. Demo only: not a live guide, no tickets or bookings. Privacy: favourites and the demo log stay on this device — the demo log is session-only and is not saved or sent anywhere.
 </footer>
 
 <script>
@@ -130,6 +168,19 @@ var DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Sa
 var FAV_KEY = "xgo_local_events_favs_v1";
 
 var state = { day:"all", type:"all", query:"", favs:loadFavs(), detailId:null };
+var demoLogList = document.getElementById("demo-log-list");
+var demoLogEmpty = document.getElementById("demo-log-empty");
+function logDemo(msg){
+  if(!demoLogList) return;
+  var li = document.createElement("li");
+  var t = document.createElement("span"); t.className = "demo-log-time";
+  t.textContent = new Date().toLocaleTimeString("en-AU", { hour:"2-digit", minute:"2-digit", second:"2-digit" });
+  var m = document.createElement("span"); m.textContent = msg;
+  li.appendChild(t); li.appendChild(m);
+  demoLogList.insertBefore(li, demoLogList.firstChild);
+  while(demoLogList.children.length > 20) demoLogList.removeChild(demoLogList.lastChild);
+  if(demoLogEmpty) demoLogEmpty.hidden = true;
+}
 
 function loadFavs(){
   try { var raw = localStorage.getItem(FAV_KEY); if(!raw) return []; var arr = JSON.parse(raw); return Array.isArray(arr) ? arr.filter(function(id){ return EVENTS.some(function(e){ return e.id===id; }); }) : []; }
@@ -141,7 +192,7 @@ function toggleFav(id){
   if(!EVENTS.some(function(e){ return e.id===id; })) return false;
   var i = state.favs.indexOf(id);
   if(i === -1) state.favs.push(id); else state.favs.splice(i,1);
-  saveFavs(); render(); return true;
+  saveFavs(); render(); logDemo("Demo: favourite " + (isFav(id) ? "saved" : "removed") + " \u2014 local only."); return true;
 }
 function dayLabel(ev){ return ev.days.map(function(d){ return DAY_NAMES[d]; }).join(" & "); }
 function matches(ev){
@@ -216,6 +267,7 @@ function openDetail(id){
   document.getElementById("detailNote").textContent = ev.note
     + (ev.kind === "market" ? " Check hours with the market before you go — details can change." : "");
   updateDetailFavBtn();
+  logDemo("Demo: event detail opened \u2014 " + ev.name + " (demo board, no tickets).");
   var d = document.getElementById("detail");
   d.hidden = false; d.classList.add("open");
   return true;
@@ -239,6 +291,7 @@ function buildDayChips(){
     b.setAttribute("aria-pressed", String(state.day === def[0]));
     b.addEventListener("click", function(){
       state.day = def[0];
+      logDemo("Demo: day filter \u2014 " + def[1] + ".");
       wrap.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); });
       render();
     });
@@ -249,6 +302,7 @@ function buildDayChips(){
 document.getElementById("typeSeg").querySelectorAll("button").forEach(function(b){
   b.addEventListener("click", function(){
     state.type = b.dataset.type;
+    logDemo("Demo: type filter \u2014 " + b.textContent.trim() + ".");
     document.getElementById("typeSeg").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); });
     render();
   });
@@ -259,8 +313,15 @@ document.getElementById("detail").addEventListener("click", function(e){ if(e.ta
 document.getElementById("detailFavBtn").addEventListener("click", function(){ if(state.detailId){ toggleFav(state.detailId); updateDetailFavBtn(); } });
 document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeDetail(); });
 
+document.getElementById("demo-log-clear").addEventListener("click", function(){
+  if(demoLogList) demoLogList.innerHTML = "";
+  if(demoLogEmpty) demoLogEmpty.hidden = false;
+});
+
 buildDayChips();
 render();
+logDemo("Demo log started \u2014 simulated entries only; nothing is sent anywhere.");
+logDemo("Demo board ready \u2014 4 real markets (days/hours only) + 4 labelled demo events.");
 
 window.__events = { events: EVENTS, markets: MARKETS, demoEvents: DEMO_EVENTS, state: state,
   filtered: filtered, toggleFav: toggleFav, openDetail: openDetail, closeDetail: closeDetail,
